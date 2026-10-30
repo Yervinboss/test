@@ -9,6 +9,7 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
+    "@napi-rs/canvas": "^1.1.0",
     "axios": "^1.20.0",
     "chalk": "^6.0.1",
     "discord.js": "^14.27.0",

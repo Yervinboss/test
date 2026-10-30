@@ -1,9 +1,11 @@
 import {
   SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags,
 } from 'discord.js';
+import * as eco from '../lib/eco.js';
 
 global.bjGames = global.bjGames || new Map(); // gameId -> stato partita
 
+const MIN_BET = 10;
 const isInteraction = (ctx) => typeof ctx.isChatInputCommand === 'function';
 const genId = () => Math.random().toString(36).slice(2, 8);
 
@@ -21,7 +23,7 @@ function buildShuffledDeck() {
 }
 
 function drawCard(game, hand) {
-  if (!game.deck.length) game.deck = buildShuffledDeck(); // non dovrebbe mai servire con un solo mazzo
+  if (!game.deck.length) game.deck = buildShuffledDeck();
   hand.push(game.deck.pop());
 }
 
@@ -37,7 +39,6 @@ function scoreOf(cards) {
   return total;
 }
 
-// "Soft" = c'è ancora un asso contato come 11 (il banco pesca anche sul 17 soft)
 function isSoft(cards) {
   let raw = 0;
   let hasAce = false;
@@ -65,11 +66,12 @@ function dealerPlay(game) {
   else game.result = 'push';
 }
 
-// Nuova partita: mazzo, carte iniziali, controllo blackjack immediato
-function freshGame(playerId) {
+// Nuova partita (la puntata è già stata pagata dal chiamante)
+function freshGame(playerId, bet) {
   const id = genId();
   const game = {
-    id, playerId, deck: buildShuffledDeck(), player: [], dealer: [], finished: false, doubled: false,
+    id, playerId, bet, baseBet: bet, settled: false, net: 0,
+    deck: buildShuffledDeck(), player: [], dealer: [], finished: false, doubled: false,
   };
   global.bjGames.set(id, game);
 
@@ -84,6 +86,26 @@ function freshGame(playerId) {
     global.bjGames.delete(id);
   }
   return game;
+}
+
+// Paga la vincita una sola volta
+function settle(game) {
+  if (game.settled) return;
+  game.settled = true;
+  const b = game.bet;
+  let back = 0;
+  switch (game.result) {
+    case 'player_blackjack': back = Math.floor(b * 2.5); break;
+    case 'dealer_bust':
+    case 'player_win': back = b * 2; break;
+    case 'push':
+    case 'push_blackjack': back = b; break;
+    default: back = 0;
+  }
+  if (back) eco.add(game.playerId, back);
+  game.net = back - b;
+  if (game.net > 0) eco.stat(game.playerId, 'won', game.net);
+  else if (game.net < 0) eco.stat(game.playerId, 'lost', -game.net);
 }
 
 function resultLine(game) {
@@ -107,19 +129,30 @@ const resultColor = (r) => (
 );
 
 function buildPayload(game) {
+  if (game.finished) settle(game);
+
   const pScore = scoreOf(game.player);
   const dScore = scoreOf(game.dealer);
   const dealerStr = game.finished ? handStr(game.dealer) : `${cardStr(game.dealer[0])} \`🂠\``;
 
-  let desc = `**Le tue carte:** ${handStr(game.player)}  *(${pScore})*\n`
+  let desc = `💰 **Puntata:** ${eco.fmt(game.bet)}\n\n`
+    + `**Le tue carte:** ${handStr(game.player)}  *(${pScore})*\n`
     + `**Carte del banco:** ${dealerStr}${game.finished ? `  *(${dScore})*` : ''}`;
-  desc += game.finished ? `\n\n${resultLine(game)}` : '\n\nCosa fai?';
+
+  if (game.finished) {
+    const net = game.net;
+    const sign = net > 0 ? '+' : net < 0 ? '−' : '';
+    const label = net > 0 ? '📈 Guadagno' : net < 0 ? '📉 Perdita' : '↔️ Puntata restituita';
+    desc += `\n\n${resultLine(game)}\n${label}: **${sign}${eco.fmt(Math.abs(net))}**`;
+  } else {
+    desc += '\n\nCosa fai?';
+  }
 
   const embed = new EmbedBuilder()
     .setTitle('🂡 Blackjack')
     .setColor(game.finished ? resultColor(game.result) : 0x5865f2)
     .setDescription(desc)
-    .setFooter({ text: 'Zeno Bot • Blackjack' });
+    .setFooter({ text: `Saldo: ${eco.fmt(eco.balance(game.playerId))} • Zeno Bot` });
 
   const components = [];
   if (!game.finished) {
@@ -135,64 +168,87 @@ function buildPayload(game) {
     components.push(row);
   } else {
     components.push(new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId(`bj:again:${game.playerId}`).setLabel('🔄 Gioca ancora').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId(`bj:again:${game.playerId}:${game.baseBet}`)
+        .setLabel(`🔄 Gioca ancora (${game.baseBet})`)
+        .setStyle(ButtonStyle.Primary),
     ));
   }
 
   return { content: '', embeds: [embed], components };
 }
 
-// ───────────── Comando: /bj  oppure  .bj ─────────────
+// ───────────── Comando: /bj <puntata>  oppure  .bj <puntata|all> ─────────────
 export const data = new SlashCommandBuilder()
   .setName('bj')
-  .setDescription('Gioca a Blackjack contro il banco');
+  .setDescription('Gioca a Blackjack contro il banco')
+  .addIntegerOption((o) =>
+    o.setName('puntata').setDescription('Quanto vuoi puntare (default 100)').setMinValue(MIN_BET).setRequired(false));
 
-async function bj(ctx) {
+async function bj(ctx, { text = '' } = {}) {
   const slash = isInteraction(ctx);
   const playerId = slash ? ctx.user.id : ctx.author.id;
-  const game = freshGame(playerId);
+
+  let bet = 100;
+  if (slash) bet = ctx.options.getInteger('puntata') ?? 100;
+  else {
+    const m = text.match(/(\d+|all|tutto|max)/i);
+    if (m) bet = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : eco.balance(playerId);
+  }
+
+  if (bet < MIN_BET) return eco.say(ctx, `❌ La puntata minima è ${eco.fmt(MIN_BET)}.`, true);
+  if (!eco.take(playerId, bet)) {
+    return eco.say(
+      ctx,
+      `💸 Non hai abbastanza soldi: saldo **${eco.fmt(eco.balance(playerId))}**. Prova con \`.daily\` o \`.work\`!`,
+      true,
+    );
+  }
+
+  const game = freshGame(playerId, bet);
   return ctx.reply(buildPayload(game));
 }
 
 bj.command = /^(bj|blackjack)$/i;
 bj.help = ['bj'];
-bj.tags = ['fun'];
-bj.desc = 'Gioca a Blackjack contro il banco';
+bj.tags = ['fun', 'economy'];
+bj.desc = 'Gioca a Blackjack puntando soldi';
 
 export default bj;
 
 // ───────────── Pulsanti ─────────────
 export const prefix = 'bj';
 export async function onComponent(i) {
-  const [, action, arg] = i.customId.split(':');
+  const [, action, arg, extra] = i.customId.split(':');
+  const hidden = (content) => i.reply({ content, flags: MessageFlags.Ephemeral });
 
   if (action === 'again') {
-    if (i.user.id !== arg) {
-      return i.reply({ content: '⛔ Questa partita non è tua.', flags: MessageFlags.Ephemeral });
+    if (i.user.id !== arg) return hidden('⛔ Questa partita non è tua.');
+    const bet = parseInt(extra, 10) || 100;
+    if (!eco.take(i.user.id, bet)) {
+      return hidden(`💸 Non hai abbastanza soldi per puntare ${eco.fmt(bet)}: saldo **${eco.fmt(eco.balance(i.user.id))}**.`);
     }
-    const game = freshGame(i.user.id);
+    const game = freshGame(i.user.id, bet);
     return i.update(buildPayload(game));
   }
 
   const game = global.bjGames.get(arg);
-  if (!game || game.finished) {
-    return i.reply({ content: '⌛ Partita non trovata o già conclusa. Usa `/bj` per ricominciare.', flags: MessageFlags.Ephemeral });
-  }
-  if (i.user.id !== game.playerId) {
-    return i.reply({ content: '⛔ Questa partita non è tua.', flags: MessageFlags.Ephemeral });
-  }
+  if (!game || game.finished) return hidden('⌛ Partita non trovata o già conclusa. Usa `/bj` per ricominciare.');
+  if (i.user.id !== game.playerId) return hidden('⛔ Questa partita non è tua.');
 
   if (action === 'hit') {
     drawCard(game, game.player);
     const score = scoreOf(game.player);
     if (score > 21) { game.finished = true; game.result = 'player_bust'; }
-    else if (score === 21) dealerPlay(game); // 21 = stai automaticamente
+    else if (score === 21) dealerPlay(game);
   } else if (action === 'stand') {
     dealerPlay(game);
   } else if (action === 'double') {
-    if (game.player.length !== 2 || game.doubled) {
-      return i.reply({ content: '⛔ Puoi raddoppiare solo alla prima mossa.', flags: MessageFlags.Ephemeral });
+    if (game.player.length !== 2 || game.doubled) return hidden('⛔ Puoi raddoppiare solo alla prima mossa.');
+    if (!eco.take(game.playerId, game.baseBet)) {
+      return hidden(`💸 Non hai abbastanza soldi per raddoppiare (servono ${eco.fmt(game.baseBet)}).`);
     }
+    game.bet += game.baseBet;
     game.doubled = true;
     drawCard(game, game.player);
     const score = scoreOf(game.player);

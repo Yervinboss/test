@@ -268,3 +268,21 @@ guild_id[NUMBER_TYPE_COERCE]: Value "id_del_server" is not snowflake.
 [2026-10-02T21:01:55.511Z] [INFO] Caricati con successo 24 comandi plugin (0 falliti).
 [2026-10-02T21:01:57.104Z] [INFO] Zeno connesso a Discord come zenobot#1725.
 [2026-10-02T21:14:56.805Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-30T23:03:04.425Z] [INFO] Caricati con successo 24 comandi plugin (0 falliti).
+[2026-10-30T23:03:05.457Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-30T23:08:21.262Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-30T23:28:32.272Z] [ERROR] Plugin Error [game.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:28:32.471Z] [ERROR] Plugin Error [setgame.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:28:32.472Z] [ERROR] Plugin Error [setsp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:28:32.506Z] [ERROR] Plugin Error [sp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:28:32.614Z] [INFO] Caricati con successo 28 comandi plugin (4 falliti).
+[2026-10-30T23:28:34.102Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-30T23:29:27.899Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-30T23:29:45.717Z] [ERROR] Plugin Error [game.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:29:45.719Z] [ERROR] Plugin Error [games.js]: export default mancante o non è una funzione (trovato: undefined)
+[2026-10-30T23:29:45.904Z] [ERROR] Plugin Error [setgame.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:29:45.906Z] [ERROR] Plugin Error [setsp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:29:45.929Z] [ERROR] Plugin Error [sp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:29:46.030Z] [INFO] Caricati con successo 28 comandi plugin (5 falliti).
+[2026-10-30T23:29:46.947Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-30T23:30:34.842Z] [INFO] Arresto richiesto (SIGINT).
