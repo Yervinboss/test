@@ -286,3 +286,47 @@ guild_id[NUMBER_TYPE_COERCE]: Value "id_del_server" is not snowflake.
 [2026-10-30T23:29:46.030Z] [INFO] Caricati con successo 28 comandi plugin (5 falliti).
 [2026-10-30T23:29:46.947Z] [INFO] Zeno connesso a Discord come zenobot#1725.
 [2026-10-30T23:30:34.842Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-30T23:31:29.624Z] [ERROR] Plugin Error [game.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:31:29.627Z] [ERROR] Plugin Error [games.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:31:29.833Z] [ERROR] Plugin Error [setgame.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:31:29.835Z] [ERROR] Plugin Error [setsp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:31:29.857Z] [ERROR] Plugin Error [sp.js]: Duplicate parameter name not allowed in this context
+[2026-10-30T23:31:29.977Z] [INFO] Caricati con successo 28 comandi plugin (5 falliti).
+[2026-10-30T23:31:30.899Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-30T23:55:41.358Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-31T11:24:59.791Z] [INFO] Caricati con successo 32 comandi plugin (0 falliti).
+[2026-10-31T11:25:01.503Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-31T11:31:40.308Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-31T11:32:45.589Z] [INFO] Caricati 36 plugin (0 falliti).
+[2026-10-31T11:32:46.550Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-31T11:32:47.523Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-31T11:32:59.595Z] [INFO] Caricati 36 plugin (0 falliti).
+[2026-10-31T11:33:00.537Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-10-31T11:36:46.933Z] [INFO] Arresto richiesto (SIGINT).
+[2026-10-31T11:36:49.624Z] [INFO] Caricati 36 plugin (0 falliti).
+[2026-10-31T11:36:51.763Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T14:47:02.533Z] [ERROR] Plugin Error [new_comp.js]: export default mancante o non è una funzione
+[2026-11-26T14:47:02.536Z] [ERROR] Plugin Error [new_song.js]: export default mancante o non è una funzione
+[2026-11-26T14:47:02.591Z] [ERROR] Plugin Error [song_ui.js]: export default mancante o non è una funzione
+[2026-11-26T14:47:02.613Z] [INFO] Caricati 36 plugin (3 falliti).
+[2026-11-26T14:47:05.548Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T14:47:21.832Z] [INFO] Arresto richiesto (SIGINT).
+[2026-11-26T14:47:29.085Z] [INFO] Caricati 36 plugin (0 falliti).
+[2026-11-26T14:47:29.922Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T14:56:15.553Z] [INFO] Arresto richiesto (SIGINT).
+[2026-11-26T14:56:38.840Z] [ERROR] Plugin Error [song.js]: The requested module '../lib/song_ui.js' does not provide an export named 'renderPlayer'
+[2026-11-26T14:56:38.862Z] [INFO] Caricati 35 plugin (1 falliti).
+[2026-11-26T14:56:39.935Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T14:58:50.876Z] [INFO] Arresto richiesto (SIGINT).
+[2026-11-26T14:59:07.787Z] [ERROR] Plugin Error [song.js]: The requested module '../lib/song_ui.js' does not provide an export named 'renderPlayer'
+[2026-11-26T14:59:07.806Z] [INFO] Caricati 35 plugin (1 falliti).
+[2026-11-26T14:59:08.817Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T15:01:36.958Z] [INFO] Arresto richiesto (SIGINT).
+[2026-11-26T15:01:49.721Z] [ERROR] Plugin Error [song.js]: The requested module '../lib/song_ui.js' does not provide an export named 'renderSearch'
+[2026-11-26T15:01:49.737Z] [INFO] Caricati 35 plugin (1 falliti).
+[2026-11-26T15:01:50.847Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T15:02:19.106Z] [INFO] Arresto richiesto (SIGINT).
+[2026-11-26T15:02:26.168Z] [INFO] Caricati 36 plugin (0 falliti).
+[2026-11-26T15:02:27.164Z] [INFO] Zeno connesso a Discord come zenobot#1725.
+[2026-11-26T15:03:03.017Z] [ERROR] Plugin Execution Error [song.js / song]: Cannot read properties of undefined (reading 'Symbol(Symbol.asyncIterator)')
+[2026-11-26T15:07:03.069Z] [INFO] Arresto richiesto (SIGINT).
